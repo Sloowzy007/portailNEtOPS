@@ -1,0 +1,8 @@
+# Developpement et tests : l'application, plus pytest (non installe dans l'image Docker)
+-r requirements.txt
+pytest==9.2.0
+
+# Dependances indirectes de pytest
+iniconfig==2.3.1
+pluggy==1.7.0
+Pygments==2.21.0
