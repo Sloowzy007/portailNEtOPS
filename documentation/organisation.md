@@ -13,10 +13,10 @@
 
 ## Méthode de travail
 
-- **Issues et milestones** pour planifier les tâches, avec une personne assignée et une échéance.
-- **Une branche par tâche** (`feature/<n°>-nom`), jamais de commit direct sur `main`.
-- **Merge requests relues** par un autre membre avant la fusion.
-- **Tests automatiques** à chaque modification.
+- **Issues et milestones** pour planifier les tâches et leurs échéances.
+- **Branches par sujet** (`feature/...`, `fix/...`, `docs/...`), fusionnées par pull request.
+- **Tests automatiques** à lancer avant chaque fusion.
+- **À mettre en place** : relecture par un autre membre, protection de la branche `main` et intégration continue.
 
 ## Chronologie
 
@@ -28,6 +28,7 @@ D'après l'historique Git du dépôt.
 | Début novembre | Squelette Flask et Docker, modèles, authentification |
 | Semaine du 8 novembre | Contrôles réseau, CRUD, VLAN, tableau de bord, version de démonstration |
 | Mi-novembre | Docker avec PostgreSQL, migrations, documentation |
+| 18 novembre | Ping automatique, alertes, gestion des comptes, import/export CSV, journal d'audit consultable |
 | 19 novembre 2026 | Livraison v1.0.0 |
 
 ## Usage d'un assistant d'IA

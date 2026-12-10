@@ -15,23 +15,31 @@
 | Données incohérentes | Contraintes `CHECK`, `UNIQUE`, clés étrangères dans la base | `models.py` |
 | Secrets dans Git | Secrets lus dans `.env` (ignoré par Git) ; `.env.example` ne contient que des valeurs fictives | `.gitignore` |
 | Traçabilité | **Journal d'audit** des créations, modifications, suppressions et connexions | `audit.py`, table `audit_logs` |
-| Vol de cookie | Cookie de session `HttpOnly` et `SameSite=Lax` | `config.py` |
+| Vol de cookie | Cookie de session `HttpOnly` et `SameSite=Lax` ; attribut `Secure` avec `SESSION_COOKIE_SECURE=1` une fois en HTTPS | `config.py` |
+| Clé secrète devinable | Le portail refuse de démarrer avec la `SECRET_KEY` d'exemple ou une clé de moins de 32 caractères | `config.py`, `__init__.py` |
+| Compte compromis | Changer un mot de passe ferme les sessions ouvertes ; un compte désactivé perd l'accès immédiatement ; 12 caractères minimum | `models.py`, `routes/users.py`, `validators.py` |
+| Perte du dernier administrateur | Un administrateur ne peut ni se désactiver ni changer son propre rôle ; avant de retirer les droits d'un autre, les comptes administrateurs sont verrouillés et l'auteur est revérifié | `routes/users.py` |
+| Premier compte trop faible | `flask create-admin` applique les mêmes règles que la page Utilisateurs (identifiant, e-mail, 12 caractères minimum) | `cli.py` |
+| Formules dans un CSV | Les cellules exportées qui commencent par `=`, `+`, `-` ou `@` sont neutralisées pour les tableurs | `csv_devices.py` |
+| Caractères interdits | Une requête contenant un caractère NUL est refusée avec une erreur 400 | `errors.py` |
+| Fuite d'informations | Les pages d'erreur n'affichent aucun détail technique | `errors.py` |
+| Conteneur compromis | L'application tourne avec un compte sans droits (`netops`) ; l'image ne contient ni les tests ni pytest | `Dockerfile`, `.dockerignore` |
 
 <figure markdown>
   ![Stockage sous forme de hash](images/set_password.png){ width="700" }
-  <figcaption>Figure 5 : Stockage sous forme de hash </figcaption>
+  <figcaption>Figure 1 : stockage sous forme de hash</figcaption>
 </figure>
 
 <figure markdown>
   ![Reserve une route aux administrateurs](images/reserve-admin.png){ width="700" }
-  <figcaption>Figure 6 : Reserve une route aux administrateurs </figcaption>
+  <figcaption>Figure 2 : route réservée aux administrateurs</figcaption>
 </figure>
 
 
 
 ## Limites connues
 
-- **Pas d'HTTPS** dans l'application : à ajouter via un reverse proxy. Tant que ce n'est pas fait, le cookie de session n'a pas l'attribut `Secure`.
+- **Pas d'HTTPS** dans l'application : à ajouter via un reverse proxy, puis mettre `SESSION_COOKIE_SECURE=1` dans `.env` pour que le cookie de session ait l'attribut `Secure`.
 - **Pas de limitation des tentatives de connexion** (protection contre la force brute).
 - **Pas d'en-tête Content-Security-Policy**.
 - Les contrôles réseau partent **du serveur** : ils ne doivent pas être exposés à des utilisateurs non fiables (ils sont réservés aux administrateurs).
@@ -39,5 +47,6 @@
 ## Bonnes pratiques de l'équipe
 
 - Aucun secret, `.env` ou sauvegarde de base dans Git.
-- Toute modification passe par une merge request relue.
-- Variables sensibles de la CI dans les paramètres GitLab.
+- Les évolutions passent par des branches et des pull requests.
+- La relecture par un autre membre et la protection de la branche `main` restent à mettre en place.
+- Quand un pipeline sera ajouté, ses variables sensibles devront être stockées dans les paramètres de la plateforme.
