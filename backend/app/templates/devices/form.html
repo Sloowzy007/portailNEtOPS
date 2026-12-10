@@ -9,7 +9,7 @@
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="hostname">Nom (hostname) *</label>
-    <input id="hostname" name="hostname" maxlength="100" required value="{{ data.get('hostname') or '' }}">
+    <input id="hostname" name="hostname" maxlength="100" placeholder="sw-paris-01" required value="{{ data.get('hostname') or '' }}">
     <label for="ip_address">Adresse IP *</label>
     <input id="ip_address" name="ip_address" required value="{{ data.get('ip_address') or '' }}">
     <label for="device_type">Type *</label>

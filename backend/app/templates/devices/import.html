@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Importer des équipements - NetOps{% endblock %}
+{% block content %}
+<div class="card card-md">
+  <h1>Importer des équipements</h1>
+  <p class="muted">L'import est complet ou annulé : si une ligne contient une erreur, aucun équipement n'est ajouté.</p>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="file">Fichier CSV (2 Mo et {{ max_rows }} lignes maximum)</label>
+    <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+    <div class="row form-actions">
+      <button type="submit" class="btn-primary">Importer</button>
+      <a class="btn" href="{{ url_for('devices.list_devices') }}">Annuler</a>
+    </div>
+  </form>
+</div>
+
+{% if errors %}
+<div class="card card-md">
+  <h2>Import annulé : {{ errors|length }} erreur(s)</h2>
+  <ul class="error-list">
+    {% for error in errors[:100] %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+  {% if errors|length > 100 %}<p class="muted">Seules les 100 premières erreurs sont affichées.</p>{% endif %}
+</div>
+{% endif %}
+
+<div class="card card-md">
+  <h2>Format attendu</h2>
+  <p>Séparateur <code>;</code> ou <code>,</code>, avec une première ligne contenant ces colonnes :</p>
+  <p><code>{{ columns|join(';') }}</code></p>
+  <p class="muted">Les noms suivent les mêmes règles que le formulaire (lettres sans accent, chiffres, tirets, tirets bas et points) : un ancien nom qui ne les respecte pas doit être corrigé dans le fichier.</p>
+  <p class="muted">Obligatoires : {{ required|join(', ') }}. Le site doit déjà exister.
+    Types acceptés : {{ types|join(', ') }}. Le fichier produit par « Exporter en CSV » peut servir de modèle.</p>
+</div>
+{% endblock %}

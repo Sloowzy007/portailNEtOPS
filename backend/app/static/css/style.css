@@ -20,7 +20,7 @@
   --color-bg: #f1f5f9;
   --color-surface: #ffffff;
   --color-text: #0f172a;
-  --color-muted: #64748b;
+  --color-muted: #5f6f84;
   --color-border: #e2e8f0;
   --color-border-strong: #cbd5e1;
   --color-row-hover: #f8fafc;
@@ -577,6 +577,65 @@ input[type="hidden"] {
   color: var(--color-muted);
 }
 
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.nav-count {
+  display: inline-block;
+  min-width: 1.25rem;
+  margin-left: 0.3rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.account-link {
+  color: var(--color-header-text);
+}
+
+.account-link:hover {
+  color: #fff;
+}
+
+.badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.2rem;
+}
+
+.details-cell {
+  max-width: 28rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.error-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--color-ko);
+}
+
+.error-page {
+  text-align: center;
+}
+
+.error-code {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
 /* 9. Adaptation aux petits écrans ---------------------------------------- */
 @media (max-width: 640px) {
   main {
@@ -585,21 +644,55 @@ input[type="hidden"] {
   }
 
   .site-header {
-    padding: 0.5rem 0.75rem;
+    padding: 0.25rem 0.75rem 0.5rem;
+    gap: 0.25rem;
+  }
+
+  /* Menu sur une seule ligne, qui défile horizontalement */
+  .site-header nav {
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-header nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .brand {
+    flex: 0 0 auto;
+    margin-right: 0.5rem;
   }
 
   .site-header nav a {
+    flex: 0 0 auto;
     min-height: 2.5rem;
+    margin-bottom: 0;
     padding: 0 0.6rem;
+    white-space: nowrap;
+  }
+
+  .site-header > div {
+    justify-content: space-between;
+    width: 100%;
   }
 
   .card {
     padding: 1rem;
   }
 
+  .card.table-wrap {
+    padding: 0;
+  }
+
   .table-wrap > h1,
   .table-wrap > h2 {
     padding: 1rem 1rem 0;
+  }
+
+  .table-wrap > p {
+    padding: 0 1rem;
   }
 
   th,
@@ -609,5 +702,70 @@ input[type="hidden"] {
 
   .card > table th {
     width: auto;
+  }
+
+  /* Tableaux importants : chaque ligne devient une carte, sans défilement horizontal */
+  .table-cards thead {
+    display: none;
+  }
+
+  .table-cards,
+  .table-cards tbody,
+  .table-cards tr {
+    display: block;
+  }
+
+  .table-cards tr {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table-cards tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .table-spaced.table-cards tr {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .table-wrap .table-cards td,
+  .table-wrap .table-cards td:last-child {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.2rem 0;
+    border-bottom: none;
+    overflow-wrap: anywhere;
+  }
+
+  .table-cards td::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .table-wrap .table-cards td:first-child {
+    display: block;
+    padding: 0 0 0.35rem;
+    font-weight: 600;
+  }
+
+  .table-cards td:first-child::before {
+    content: none;
+  }
+
+  .table-wrap .table-cards td:empty {
+    display: none;
+  }
+
+  .table-cards .badge {
+    justify-self: start;
+  }
+
+  .table-cards tbody tr:hover td {
+    background: transparent;
   }
 }
