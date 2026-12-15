@@ -2,6 +2,9 @@ site_name: Portail NetOps
 site_description: Portail web de gestion et de supervision d'une infrastructure réseau (R504)
 docs_dir: documentation
 site_dir: site
+# README.md sert à la lecture du dossier sur GitHub ; le site utilise index.md
+exclude_docs: |
+  README.md
 theme:
   name: material
   language: fr
