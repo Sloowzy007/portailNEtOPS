@@ -7,13 +7,32 @@
   <div class="card kpi"><span class="kpi-value">{{ stats.total }}</span><span class="muted">Équipements</span></div>
   <div class="card kpi"><span class="kpi-value ok-text">{{ stats.up }}</span><span class="muted">En ligne</span></div>
   <div class="card kpi"><span class="kpi-value ko-text">{{ stats.down }}</span><span class="muted">Hors ligne</span></div>
-  <div class="card kpi"><span class="kpi-value">{{ stats.unknown }}</span><span class="muted">Jamais contrôlés</span></div>
+  <div class="card kpi"><span class="kpi-value">{{ stats.unknown }}</span><span class="muted">Ping non testé</span></div>
   <div class="card kpi">
     <span class="kpi-value">{{ (stats.availability ~ ' %') if stats.availability is not none else '—' }}</span>
     <span class="muted">Disponibilité</span>
   </div>
 </div>
-<p class="muted">L'état d'un équipement correspond à son dernier contrôle.</p>
+<p class="muted">En ligne ou hors ligne : résultat du dernier ping. Les contrôles DNS et TCP sont suivis séparément.</p>
+
+{% if stats.alerts %}
+<div class="card table-wrap">
+  <h2 class="ko-text">Alertes en cours ({{ stats.alerts|length }})</h2>
+  <table class="table-cards">
+    <thead><tr><th>Équipement</th><th>IP</th><th>Site</th><th>Sans réponse depuis</th></tr></thead>
+    <tbody>
+    {% for alert in stats.alerts %}
+      <tr>
+        <td data-label="Équipement"><a href="{{ url_for('devices.detail', device_id=alert.device.id) }}">{{ alert.device.hostname }}</a></td>
+        <td data-label="IP">{{ alert.device.ip_address }}</td>
+        <td data-label="Site">{{ alert.device.site.site_name }}</td>
+        <td data-label="Depuis">{{ alert.opened_at|local_time }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
 
 {% if stats.total == 0 %}
 <div class="card">
@@ -24,22 +43,35 @@
 
 <div class="card table-wrap">
   <h2>À surveiller</h2>
+  <p class="muted">Pings en échec, puis échecs DNS et TCP des dernières 24 heures.</p>
   {% if stats.down_devices %}
-  <table>
+  <table class="table-cards">
     <thead><tr><th>Équipement</th><th>IP</th><th>Contrôle</th><th>Détail</th><th>Date</th></tr></thead>
     <tbody>
     {% for device, c in stats.down_devices %}
       <tr>
-        <td><a href="{{ url_for('devices.detail', device_id=device.id) }}">{{ device.hostname }}</a></td>
-        <td>{{ device.ip_address }}</td>
-        <td>{{ c.check_type }}{% if c.port %}:{{ c.port }}{% endif %}</td>
-        <td>{{ c.message or '' }}</td>
-        <td>{{ c.checked_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td data-label="Équipement"><a href="{{ url_for('devices.detail', device_id=device.id) }}">{{ device.hostname }}</a></td>
+        <td data-label="IP">{{ device.ip_address }}</td>
+        <td data-label="Contrôle">{{ c.check_type }}{% if c.port %}:{{ c.port }}{% endif %}</td>
+        <td data-label="Détail">{{ c.message or '' }}</td>
+        <td data-label="Date">{{ c.checked_at|local_time('%d/%m/%Y %H:%M') }}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
-  {% else %}<p class="muted">Aucun équipement en échec.</p>{% endif %}
+  {% if stats.watch_hidden %}<p class="muted">Et {{ stats.watch_hidden }} autre(s) non affiché(s).</p>{% endif %}
+  {% else %}<p class="muted">Aucun contrôle en échec.</p>{% endif %}
+</div>
+
+<div class="card table-wrap">
+  <h2>Par contrôle</h2>
+  <p class="muted">Nombre d'équipements. DNS et TCP : résultats des dernières 24 heures ; un équipement est en échec TCP si l'un de ses ports l'est.</p>
+  <table>
+    <thead><tr><th>Contrôle</th><th>Équipements OK</th><th>Équipements en échec</th><th>Équipements non testés</th></tr></thead>
+    <tbody>{% for name, ok, failed, untested in stats.by_control %}
+      <tr><td>{{ name }}</td><td>{{ ok }}</td><td>{{ failed }}</td><td>{{ untested }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
 </div>
 
 <div class="grid-2">
@@ -66,16 +98,16 @@
 <div class="card table-wrap">
   <h2>Derniers contrôles</h2>
   {% if stats.recent %}
-  <table>
+  <table class="table-cards">
     <thead><tr><th>Date</th><th>Équipement</th><th>Contrôle</th><th>Résultat</th><th>Lancé par</th></tr></thead>
     <tbody>
     {% for c in stats.recent %}
       <tr>
-        <td>{{ c.checked_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
-        <td><a href="{{ url_for('devices.detail', device_id=c.device.id) }}">{{ c.device.hostname }}</a></td>
-        <td>{{ c.check_type }}{% if c.port %}:{{ c.port }}{% endif %}</td>
-        <td><span class="badge {{ 'ok' if c.result == 'success' else 'ko' }}">{{ c.result }}</span></td>
-        <td>{{ c.user.login if c.user else 'auto' }}</td>
+        <td data-label="Date">{{ c.checked_at|local_time('%d/%m/%Y %H:%M:%S') }}</td>
+        <td data-label="Équipement"><a href="{{ url_for('devices.detail', device_id=c.device.id) }}">{{ c.device.hostname }}</a></td>
+        <td data-label="Contrôle">{{ c.check_type }}{% if c.port %}:{{ c.port }}{% endif %}</td>
+        <td data-label="Résultat"><span class="badge {{ 'ok' if c.result == 'success' else 'ko' }}">{{ c.result|result_label }}</span></td>
+        <td data-label="Lancé par">{{ c.user.login if c.user else 'auto' }}</td>
       </tr>
     {% endfor %}
     </tbody>

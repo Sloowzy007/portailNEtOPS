@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ device.hostname }} - NetOps{% endblock %}
 {% block content %}
+{% if open_alert %}
+<div class="flash error">Alerte en cours : pas de réponse au ping depuis le {{ open_alert.opened_at|local_time }}.</div>
+{% endif %}
 <div class="card">
   <div class="row row-between">
     <h1>{{ device.hostname }}</h1>
@@ -81,29 +84,48 @@
 
 <div class="card">
   <h2>Contrôles</h2>
+  <div class="table-wrap">
+  <table class="table-spaced table-cards">
+    <thead><tr><th>Contrôle</th><th>État actuel</th><th>Détail</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for label, c in states %}
+      <tr>
+        <td data-label="Contrôle">{{ label }}</td>
+        {% if c %}
+        <td data-label="État"><span class="badge {{ 'ok' if c.result == 'success' else 'ko' }}">{{ c.result|result_label }}</span></td>
+        <td data-label="Détail">{{ c.message or '' }}</td>
+        <td data-label="Date">{{ c.checked_at|local_time }}</td>
+        {% else %}
+        <td data-label="État"><span class="badge">{{ 'non testé' if label == 'icmp' else 'aucun résultat sur 24 h' }}</span></td><td data-label="Détail"></td><td data-label="Date"></td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
   {% if current_user.is_admin %}
-  <form method="post" action="{{ url_for('devices.check', device_id=device.id) }}" class="row">
+  <form method="post" action="{{ url_for('devices.check', device_id=device.id) }}" class="row row-spaced">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <select name="check_type">
       {% for t in check_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
     </select>
-    <input name="port" type="number" min="1" max="65535" placeholder="Port (TCP)">
+    <input name="port" type="number" min="1" max="65535" placeholder="Port" aria-label="Port TCP">
     <button type="submit" class="btn-primary">Lancer le contrôle</button>
   </form>
   {% endif %}
   <div class="table-wrap">
   {% if history %}
-  <table class="table-spaced">
+  <table class="table-spaced table-cards">
     <thead><tr><th>Date</th><th>Type</th><th>Résultat</th><th>Temps (ms)</th><th>Détail</th><th>Lancé par</th></tr></thead>
     <tbody>
     {% for c in history %}
       <tr>
-        <td>{{ c.checked_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
-        <td>{{ c.check_type }}{% if c.port %}:{{ c.port }}{% endif %}</td>
-        <td><span class="badge {{ 'ok' if c.result == 'success' else 'ko' }}">{{ c.result }}</span></td>
-        <td>{{ c.response_time_ms if c.response_time_ms is not none else '—' }}</td>
-        <td>{{ c.message or '' }}</td>
-        <td>{{ c.user.login if c.user else 'auto' }}</td>
+        <td data-label="Date">{{ c.checked_at|local_time('%d/%m/%Y %H:%M:%S') }}</td>
+        <td data-label="Type">{{ c.check_type }}{% if c.port %}:{{ c.port }}{% endif %}</td>
+        <td data-label="Résultat"><span class="badge {{ 'ok' if c.result == 'success' else 'ko' }}">{{ c.result|result_label }}</span></td>
+        <td data-label="Temps (ms)">{{ c.response_time_ms if c.response_time_ms is not none else '—' }}</td>
+        <td data-label="Détail">{{ c.message or '' }}</td>
+        <td data-label="Lancé par">{{ c.user.login if c.user else 'auto' }}</td>
       </tr>
     {% endfor %}
     </tbody>

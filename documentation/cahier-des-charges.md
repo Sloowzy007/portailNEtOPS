@@ -19,7 +19,7 @@ Une entreprise disposant de plusieurs sites souhaite doter son équipe informati
 
 | Profil | Droits |
 |---|---|
-| Administrateur | Créer, modifier, supprimer les équipements, sites et VLAN ; lancer des contrôles ; consulter |
+| Administrateur | Créer, modifier, supprimer les équipements, sites et VLAN ; lancer des contrôles ; gérer les comptes ; consulter le journal d'audit |
 | Utilisateur | Consulter uniquement |
 
 ## Fonctionnalités
@@ -27,10 +27,11 @@ Une entreprise disposant de plusieurs sites souhaite doter son équipe informati
 - **Équipements** : créer, modifier, supprimer, consulter la fiche, rechercher et filtrer.
 - **Informations minimales** : nom, adresse IP, type, constructeur, modèle, version d'OS, site, VLAN, description.
 - **Sites et VLAN** : gestion des sites, des VLAN par site, association des VLAN aux équipements (un seul VLAN d'administration par équipement).
-- **Supervision** : disponibilité ICMP, résolution DNS, ouverture d'un port TCP, date et résultat du dernier contrôle, historique.
-- **Authentification** avec deux profils.
+- **Supervision** : disponibilité ICMP, résolution DNS, ouverture d'un port TCP, état par contrôle, historique, ping automatique et alertes de panne.
+- **Authentification** avec deux profils et gestion des comptes par l'administrateur.
 - **Tableau de bord** synthétique.
-- **Journal d'audit** des actions de modification.
+- **Import et export CSV** des équipements.
+- **Journal d'audit** des actions de modification, consultable par l'administrateur.
 
 ## Contraintes
 
@@ -66,5 +67,9 @@ Détail dans la page [Sécurité](securite.md).
 | CA8 | Une adresse malveillante n'est pas passée à la commande ping | `test_icmp_rejects_injection` |
 | CA9 | Un mot de passe incorrect ne connecte pas | `test_login_wrong_password` |
 | CA10 | Un seul VLAN d'administration par équipement | `test_only_one_management_vlan` |
-| CA11 | Le tableau de bord reflète le dernier contrôle de chaque équipement | `test_stats_use_latest_check` |
+| CA11 | Le tableau de bord reflète le dernier ping de chaque équipement | `test_stats_use_latest_check` |
 | CA12 | L'application s'installe sur une machine vierge avec la documentation | Test manuel : voir [Installation](installation.md) |
+| CA13 | Deux pings en échec consécutifs ouvrent une alerte | `test_consecutive_failures_open_one_alert` |
+| CA14 | Un port TCP fermé ne met pas l'équipement hors ligne | `test_closed_port_keeps_device_online` |
+| CA15 | Un administrateur crée un compte en lecture seule | `test_admin_creates_read_only_account` |
+| CA16 | Une ligne invalide annule tout l'import CSV | `test_one_bad_line_cancels_the_whole_import` |

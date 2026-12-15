@@ -35,6 +35,18 @@ def test_every_css_class_used_in_html_is_defined():
     assert not missing, f"classes absentes de style.css : {sorted(missing)}"
 
 
+def test_card_tables_label_every_cell():
+    """Sur téléphone, ces tableaux deviennent des cartes : chaque valeur a besoin de son libellé."""
+    found = 0
+    for path in templates():
+        text = path.read_text(encoding="utf-8")
+        for table in re.findall(r'<table class="[^"]*table-cards[^"]*">.*?</table>', text, flags=re.S):
+            cells = re.findall(r"<td\b[^>]*>", table)
+            found += 1
+            assert cells and all("data-label=" in cell for cell in cells), path.name
+    assert found >= 6
+
+
 def test_static_files_exist():
     assert CSS.is_file() and JS.is_file()
 

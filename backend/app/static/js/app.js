@@ -10,3 +10,13 @@ document.addEventListener("submit", (event) => {
     event.preventDefault();
   }
 });
+
+/* Sur téléphone, le menu défile : la page courante doit rester visible. */
+const nav = document.querySelector(".site-header nav");
+const currentLink = nav && nav.querySelector('[aria-current="page"]');
+if (currentLink) {
+  const linkStart = currentLink.offsetLeft - nav.offsetLeft;
+  if (linkStart + currentLink.offsetWidth > nav.clientWidth) {
+    nav.scrollLeft = linkStart;
+  }
+}

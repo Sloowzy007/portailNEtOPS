@@ -170,8 +170,9 @@ def test_admin_runs_tcp_check(admin, site, open_port):
     assert r.status_code == 302
     c = Check.query.one()
     assert c.result == "success" and c.port == open_port and c.user_id == admin.user_id
-    assert "success" in admin.get(f"/devices/{d.id}").get_data(as_text=True)
-    assert "success" in admin.get("/devices/").get_data(as_text=True)
+    detail = admin.get(f"/devices/{d.id}").get_data(as_text=True)
+    assert 'class="badge ok">OK<' in detail and ">success<" not in detail
+    assert f"tcp:{open_port} : OK" in admin.get("/devices/").get_data(as_text=True)
 
 
 def test_check_validation(admin, site):

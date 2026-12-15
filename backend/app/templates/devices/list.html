@@ -4,9 +4,13 @@
 <div class="card">
   <div class="row row-between">
     <h1>Équipements ({{ pagination.total }})</h1>
-    {% if current_user.is_admin %}
+    <div class="row">
+      <a class="btn" href="{{ url_for('devices.export_csv', **args) }}">Exporter en CSV</a>
+      {% if current_user.is_admin %}
+      <a class="btn" href="{{ url_for('devices.import_csv') }}">Importer un CSV</a>
       <a class="btn btn-primary" href="{{ url_for('devices.create') }}">Ajouter un équipement</a>
-    {% endif %}
+      {% endif %}
+    </div>
   </div>
 
   <form method="get" class="filters">
@@ -35,24 +39,28 @@
 
 <div class="card table-wrap">
   {% if devices %}
-  <table>
-    <thead><tr><th>Nom</th><th>IP</th><th>Type</th><th>Constructeur</th><th>Modèle</th><th>Site</th><th>VLAN</th><th>Dernier contrôle</th></tr></thead>
+  <table class="table-cards">
+    <thead><tr><th>Nom</th><th>IP</th><th>Type</th><th>Constructeur</th><th>Modèle</th><th>Site</th><th>VLAN</th><th>État des contrôles</th></tr></thead>
     <tbody>
     {% for d in devices %}
-      {% set c = last_checks.get(d.id) %}
+      {% set checks = last_checks.get(d.id, []) %}
       <tr>
-        <td><a href="{{ url_for('devices.detail', device_id=d.id) }}">{{ d.hostname }}</a></td>
-        <td>{{ d.ip_address }}</td>
-        <td>{{ d.device_type }}</td>
-        <td>{{ d.vendor or '—' }}</td>
-        <td>{{ d.model or '—' }}</td>
-        <td>{{ d.site.site_name }}</td>
-        <td>{% for l in d.vlan_links|sort(attribute='vlan.vlan_number') %}{{ l.vlan.vlan_number }}{% if l.is_management %}*{% endif %}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td>
-        <td>
-          {% if c %}
-            <span class="badge {{ 'ok' if c.result == 'success' else 'ko' }}">{{ c.check_type }} : {{ c.result }}</span>
-            <span class="muted">{{ c.checked_at.strftime('%d/%m/%Y %H:%M') }}</span>
+        <td data-label="Nom"><a href="{{ url_for('devices.detail', device_id=d.id) }}">{{ d.hostname }}</a></td>
+        <td data-label="IP">{{ d.ip_address }}</td>
+        <td data-label="Type">{{ d.device_type }}</td>
+        <td data-label="Constructeur">{{ d.vendor or '—' }}</td>
+        <td data-label="Modèle">{{ d.model or '—' }}</td>
+        <td data-label="Site">{{ d.site.site_name }}</td>
+        <td data-label="VLAN">{% for l in d.vlan_links|sort(attribute='vlan.vlan_number') %}{{ l.vlan.vlan_number }}{% if l.is_management %}*{% endif %}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td>
+        <td data-label="État">
+          <div>
+          {% if checks %}
+            <div class="badge-list">
+              {% for c in checks %}<span class="badge {{ 'ok' if c.result == 'success' else 'ko' }}">{{ c.check_type }}{% if c.port %}:{{ c.port }}{% endif %} : {{ c.result|result_label }}</span>{% endfor %}
+            </div>
+            <span class="muted">{{ (checks|sort(attribute='id')|last).checked_at|local_time('%d/%m/%Y %H:%M') }}</span>
           {% else %}<span class="muted">jamais</span>{% endif %}
+          </div>
         </td>
       </tr>
     {% endfor %}

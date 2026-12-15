@@ -14,7 +14,8 @@
         <td>{{ site.description or '—' }}</td>
         <td><a href="{{ url_for('devices.list_devices', site=site.id) }}">{{ count }}</a></td>
         {% if current_user.is_admin %}
-        <td>
+        <td class="row">
+          <a class="btn" href="{{ url_for('sites.edit', site_id=site.id) }}">Modifier</a>
           <form method="post" action="{{ url_for('sites.delete', site_id=site.id) }}"
                 data-confirm="Supprimer ce site ?">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

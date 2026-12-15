@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Modifier un site - NetOps{% endblock %}
+{% block content %}
+<div class="card card-md">
+  <h1>Modifier le site</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="site_name">Nom *</label>
+    <input id="site_name" name="site_name" maxlength="100" required value="{{ data.get('site_name') or '' }}">
+    <label for="location">Localisation</label>
+    <input id="location" name="location" maxlength="200" value="{{ data.get('location') or '' }}">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="3">{{ data.get('description') or '' }}</textarea>
+    <div class="row form-actions">
+      <button type="submit" class="btn-primary">Enregistrer</button>
+      <a class="btn" href="{{ url_for('sites.list_sites') }}">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -4,9 +4,12 @@ from urllib.parse import urlsplit
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
+from sqlalchemy import select
 
+from .audit import log_action
 from .extensions import db
 from .models import AuditLog, User, utcnow
+from .validators import password_errors
 
 bp = Blueprint("auth", __name__)
 
@@ -41,7 +44,7 @@ def login():
     if request.method == "POST":
         login_value = request.form.get("login", "").strip()
         password = request.form.get("password", "")
-        user = User.query.filter_by(login=login_value).first()
+        user = db.session.scalar(select(User).where(User.login == login_value))
 
         if user and user.is_active and user.check_password(password):
             login_user(user)
@@ -64,3 +67,24 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for("auth.login"))
+
+
+@bp.route("/account/password", methods=["GET", "POST"])
+@login_required
+def change_password():
+    if request.method == "POST":
+        user = current_user._get_current_object()
+        new_password = request.form.get("new_password", "")
+        errors = password_errors(new_password, request.form.get("confirm_password", ""))
+        if not user.check_password(request.form.get("current_password", "")):
+            errors.insert(0, "Le mot de passe actuel est incorrect.")
+        if not errors:
+            user.set_password(new_password)
+            log_action("password_change", "users", user.id)
+            db.session.commit()
+            login_user(user)  # la session suit le nouveau mot de passe
+            flash("Mot de passe modifié.", "success")
+            return redirect(url_for("main.index"))
+        for error in errors:
+            flash(error, "error")
+    return render_template("auth/password.html")

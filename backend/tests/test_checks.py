@@ -74,7 +74,7 @@ def test_icmp_failure(monkeypatch):
 def test_run_check_saves_history(device, open_port):
     check = checks.run_check(device, "tcp", port=open_port)
     assert check.id is not None and check.result == "success"
-    assert device.last_check.id == check.id
+    assert [c.id for c in device.checks] == [check.id]
 
 
 def test_run_check_tcp_requires_port(device):

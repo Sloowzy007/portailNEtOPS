@@ -1,16 +1,15 @@
 """VLAN : liste, creation, modification, suppression (un VLAN appartient a un site)."""
-import ipaddress
-
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import login_required
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import contains_eager
 
-from ..audit import log_action
+from ..audit import apply_changes, log_action
 from ..auth import admin_required
 from ..extensions import db
 from ..models import DeviceVlan, Site, Vlan
+from ..validators import normalize_network
 
 bp = Blueprint("vlans", __name__, url_prefix="/vlans")
 
@@ -31,7 +30,7 @@ def _parse(form, fixed_site_id=None, exclude_id=None):
     subnet = None
     if subnet_raw:
         try:
-            subnet = str(ipaddress.ip_network(subnet_raw, strict=False))
+            subnet = normalize_network(subnet_raw)
         except ValueError:
             errors.append("Sous-réseau invalide (exemple : 10.0.10.0/24).")
 
@@ -115,12 +114,7 @@ def edit(vlan_id):
     if errors:
         return _render_form(vlan, data, errors)
 
-    changes = {}
-    for key in ("vlan_number", "vlan_name", "subnet"):
-        old, new = getattr(vlan, key), data[key]
-        if (None if old is None else str(old)) != (None if new is None else str(new)):
-            changes[key] = {"avant": None if old is None else str(old), "apres": None if new is None else str(new)}
-            setattr(vlan, key, new)
+    changes = apply_changes(vlan, data, ("vlan_number", "vlan_name", "subnet"))
     try:
         if changes:
             log_action("update", "vlans", vlan.id, changes)

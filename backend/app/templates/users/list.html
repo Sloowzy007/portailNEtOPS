@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Utilisateurs - NetOps{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="row row-between">
+    <h1>Utilisateurs ({{ users|length }})</h1>
+    <a class="btn btn-primary" href="{{ url_for('users.create') }}">Ajouter un compte</a>
+  </div>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Identifiant</th><th>E-mail</th><th>Rôle</th><th>État</th><th>Dernière connexion</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.login }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ 'Administrateur' if u.is_admin else 'Utilisateur' }}</td>
+        <td><span class="badge {{ 'ok' if u.is_active else 'ko' }}">{{ 'actif' if u.is_active else 'désactivé' }}</span></td>
+        <td>{{ u.last_login|local_time if u.last_login else 'jamais' }}</td>
+        <td class="row">
+          <a class="btn" href="{{ url_for('users.edit', user_id=u.id) }}">Modifier</a>
+          {% if u.id != current_user.id %}
+          <form method="post" action="{{ url_for('users.toggle_active', user_id=u.id) }}"
+                {% if u.is_active %}data-confirm="Désactiver ce compte ? Il ne pourra plus se connecter."{% endif %}>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" {% if u.is_active %}class="btn-danger"{% endif %}>{{ 'Désactiver' if u.is_active else 'Activer' }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

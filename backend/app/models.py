@@ -1,5 +1,8 @@
+import hashlib
+import hmac
 from datetime import datetime, timezone
 
+from flask import current_app
 from flask_login import UserMixin
 from sqlalchemy import CheckConstraint, Index, UniqueConstraint
 from sqlalchemy.dialects import postgresql
@@ -15,6 +18,11 @@ JSONType = postgresql.JSONB().with_variant(db.JSON(), "sqlite")
 
 def utcnow():
     return datetime.now(timezone.utc)
+
+
+def as_utc(value):
+    """SQLite rend les dates sans fuseau : elles sont en UTC."""
+    return value if value is None or value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
 class User(UserMixin, db.Model):
@@ -40,10 +48,24 @@ class User(UserMixin, db.Model):
     def is_admin(self):
         return self.role == "admin"
 
+    @property
+    def session_marker(self):
+        # derive du hash avec SECRET_KEY : le cookie, lisible par le navigateur, n'en revele rien
+        key = current_app.config["SECRET_KEY"].encode()
+        return hmac.new(key, self.password_hash.encode(), hashlib.sha256).hexdigest()[:32]
+
+    def get_id(self):
+        # changer le mot de passe invalide les sessions ouvertes avec l'ancien
+        return f"{self.id}:{self.session_marker}"
+
 
 @login_manager.user_loader
-def load_user(user_id):
-    return db.session.get(User, int(user_id))
+def load_user(session_id):
+    user_id, _, marker = session_id.partition(":")
+    if not user_id.isdecimal():
+        return None
+    user = db.session.get(User, int(user_id))
+    return user if user is not None and hmac.compare_digest(user.session_marker, marker) else None
 
 
 class Site(db.Model):
@@ -105,14 +127,9 @@ class Device(db.Model):
     site = db.relationship("Site", back_populates="devices")
     created_by = db.relationship("User")
     vlan_links = db.relationship("DeviceVlan", back_populates="device", cascade="all, delete-orphan")
-    checks = db.relationship(
-        "Check", back_populates="device", cascade="all, delete-orphan",
-        order_by="Check.checked_at.desc()",
-    )
-
-    @property
-    def last_check(self):
-        return self.checks[0] if self.checks else None
+    # l'historique n'est jamais charge en entier : voir stats.latest_checks et la fiche equipement
+    checks = db.relationship("Check", back_populates="device", cascade="all, delete-orphan")
+    alerts = db.relationship("Alert", back_populates="device", cascade="all, delete-orphan")
 
 
 class DeviceVlan(db.Model):
@@ -144,6 +161,10 @@ class Check(db.Model):
         CheckConstraint("result IN ('success', 'failure')", name="ck_checks_result"),
         CheckConstraint("check_type <> 'tcp' OR port IS NOT NULL", name="ck_checks_tcp_port"),
         Index("ix_checks_device_checked_at", "device_id", "checked_at"),
+        # dernier resultat par controle (tableau de bord), debut d'une panne (alertes), purge
+        Index("ix_checks_device_type_port_id", "device_id", "check_type", "port", "id"),
+        Index("ix_checks_device_type_result_id", "device_id", "check_type", "result", "id"),
+        Index("ix_checks_checked_at", "checked_at"),
     )
 
     id = db.Column(db.Integer, primary_key=True)
@@ -158,6 +179,25 @@ class Check(db.Model):
 
     device = db.relationship("Device", back_populates="checks")
     user = db.relationship("User")
+
+
+class Alert(db.Model):
+    __tablename__ = "alerts"
+    __table_args__ = (
+        # une seule alerte ouverte par equipement
+        Index(
+            "uq_alerts_one_open", "device_id", unique=True,
+            postgresql_where=db.text("resolved_at IS NULL"),
+            sqlite_where=db.text("resolved_at IS NULL"),
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    device_id = db.Column(db.Integer, db.ForeignKey("devices.id", ondelete="CASCADE"), nullable=False)
+    opened_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+    resolved_at = db.Column(db.DateTime(timezone=True))
+
+    device = db.relationship("Device", back_populates="alerts")
 
 
 class AuditLog(db.Model):
