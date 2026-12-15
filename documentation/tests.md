@@ -46,12 +46,13 @@ python -m pytest --cov=app --cov-report=term
 | `tests/test_front.py` | séparation du HTML, du CSS et du JavaScript |
 | `tests/test_robustesse.py` | ordre des résultats, purge de l'historique, fenêtre des alertes, droits administrateur, commande `create-admin` |
 | `tests/test_exploitation.py` | refus de la `SECRET_KEY` d'exemple, `/health`, délai du contrôle DNS, requêtes simultanées, image Docker sans pytest et sans `root` |
+| `tests/test_demo.py` | commande `demo-data` : base vide seulement, aucun compte créé, équipements conformes aux règles du portail, adresses fictives dans leur VLAN d'administration |
 
 Les tests utilisent une base SQLite en mémoire : ils sont rapides et n'ont pas besoin de PostgreSQL. Les types spécifiques à PostgreSQL (`INET`, `CIDR`, `JSONB`) ont un repli en texte pour SQLite.
 
 ## Résultats
 
-Au 10 décembre 2026 : **261 tests automatiques**, tous réussis.
+Au 15 décembre 2026 : **268 tests automatiques**, tous réussis.
 
 La suite complète a également été exécutée contre un PostgreSQL 16 réel pour vérifier les types et contraintes propres à PostgreSQL.
 

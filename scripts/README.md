@@ -12,4 +12,4 @@ scripts/sauvegarde.sh
 scripts/restauration.sh sauvegardes/netops-20261210-143000.sql
 ```
 
-Le dossier `sauvegardes/` est ignoré par Git. Les autres commandes d'administration sont fournies par Flask (`create-admin`, `run-checks`, `purge-checks`, `scheduler`, `db upgrade`) et décrites dans [`documentation/installation.md`](../documentation/installation.md).
+Le dossier `sauvegardes/` est ignoré par Git. Les autres commandes d'administration sont fournies par Flask (`create-admin`, `demo-data`, `run-checks`, `purge-checks`, `scheduler`, `db upgrade`) et décrites dans [`documentation/installation.md`](../documentation/installation.md).

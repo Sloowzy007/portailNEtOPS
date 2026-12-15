@@ -37,6 +37,14 @@ docker compose exec web flask create-admin
 
 Le portail est ensuite disponible sur <http://localhost:8000>.
 
+La base démarre vide. Pour découvrir le portail avec des exemples (3 sites, 9 VLAN, 12 équipements) :
+
+```bash
+docker compose exec web flask demo-data
+```
+
+La commande ne crée aucun compte et refuse une base qui contient déjà des sites. Les équipements d'exemple ont des adresses fictives et apparaissent hors ligne, sauf deux qui répondent vraiment : le serveur lui-même (`localhost`) et le résolveur DNS public `one.one.one.one` (1.1.1.1).
+
 ## Mise à jour
 
 ```bash

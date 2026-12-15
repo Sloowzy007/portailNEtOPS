@@ -4,6 +4,7 @@ import click
 from sqlalchemy import or_, select
 
 from .checks import CheckToolError, purge_old_checks, run_scheduled_checks
+from .demo import DemoDataError, load_demo_data
 from .extensions import db
 from .models import User
 from .validators import is_valid_email, is_valid_login, password_errors
@@ -78,6 +79,27 @@ def register_cli(app):
             click.echo(_summary_text(run_scheduled_checks()))
         except CheckToolError as exc:
             raise click.ClickException(str(exc)) from exc
+
+    @app.cli.command("demo-data")
+    def demo_data():
+        """Remplit une base vide avec des sites, VLAN et equipements d'exemple, puis les ping une fois."""
+        try:
+            added = load_demo_data()
+        except DemoDataError as exc:
+            raise click.ClickException(str(exc)) from exc
+        click.echo(
+            f"Données de démonstration ajoutées : {added['sites']} sites, {added['vlans']} VLAN, "
+            f"{added['devices']} équipements."
+        )
+        try:
+            click.echo("Premier ping : " + _summary_text(run_scheduled_checks()))
+        except CheckToolError as exc:  # les donnees restent : le planificateur reessaiera
+            click.echo(f"Premier ping impossible : {exc}")
+            return
+        click.echo(
+            "Les équipements aux adresses fictives restent hors ligne : le planificateur ouvrira leurs alertes "
+            f"après {app.config['ALERT_AFTER_FAILURES']} échecs consécutifs (ce premier ping compte)."
+        )
 
     @app.cli.command("purge-checks")
     def purge_checks():

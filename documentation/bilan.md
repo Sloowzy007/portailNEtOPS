@@ -7,8 +7,8 @@
 - Gestion des comptes par l'administrateur et import/export CSV des équipements.
 - Base PostgreSQL avec contraintes d'intégrité et migrations versionnées.
 - Déploiement par Docker Compose : application sans droits `root`, vérification de santé, redémarrage automatique.
-- Scripts de sauvegarde et de restauration de la base.
-- Suite de 261 tests automatiques, vérifiée sur SQLite et sur PostgreSQL.
+- Scripts de sauvegarde et de restauration de la base, et données de démonstration pour découvrir le portail.
+- Suite de 268 tests automatiques, vérifiée sur SQLite et sur PostgreSQL.
 - Documentation technique et guide utilisateur.
 
 ## Limites connues

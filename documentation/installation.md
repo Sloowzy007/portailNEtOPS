@@ -41,6 +41,21 @@ docker compose exec web flask create-admin
 
 La commande `flask db upgrade` crée les tables de la base. L'application est disponible sur `http://localhost:8000`. Se connecter avec le compte administrateur créé.
 
+### Données de démonstration (facultatif)
+
+La base démarre vide. Pour découvrir le portail avec des exemples :
+
+```bash
+docker compose exec web flask demo-data
+```
+
+La commande ajoute 3 sites (Paris, Lyon, Marseille), 3 VLAN par site et 12 équipements, puis lance un premier ping. Elle ne crée aucun compte et refuse une base qui contient déjà des sites, pour ne jamais se mélanger à de vraies données.
+
+- **10 équipements fictifs** : leurs adresses sont dans les plages réservées à la documentation (RFC 5737). Ils apparaissent hors ligne. Le premier ping compte comme leur premier échec : avec les réglages par défaut, leurs alertes s'ouvrent au passage suivant du planificateur (5 minutes au plus).
+- **2 équipements qui répondent vraiment** au ping et au contrôle DNS : `localhost` (le serveur du portail) et `one.one.one.one` (1.1.1.1, résolveur DNS public de Cloudflare, si le serveur a accès à Internet).
+
+Pour repartir d'une base vide : `docker compose down -v`, puis reprendre l'installation à `docker compose up -d --build`.
+
 !!! warning "Le fichier .env ne doit jamais être commité"
     Il contient les secrets de l'installation. Il est exclu par `.gitignore`.
 
@@ -54,6 +69,7 @@ La commande `flask db upgrade` crée les tables de la base. L'application est di
 | Arrêter **et supprimer la base** | `docker compose down -v` |
 | Mettre à jour après un `git pull` | `docker compose up -d --build`, puis `docker compose exec web flask db upgrade` |
 | Créer un administrateur | `docker compose exec web flask create-admin` |
+| Remplir une base vide avec des exemples | `docker compose exec web flask demo-data` |
 | Lancer tout de suite les pings | `docker compose exec web flask run-checks` |
 | Purger tout de suite l'ancien historique | `docker compose exec web flask purge-checks` |
 | Suivre les contrôles automatiques | `docker compose logs -f scheduler` |

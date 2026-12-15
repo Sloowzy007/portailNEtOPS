@@ -34,7 +34,8 @@ backend/
 │   ├── alerts.py          ouverture et fermeture des alertes
 │   ├── stats.py           chiffres du tableau de bord
 │   ├── audit.py           écriture dans le journal d'audit et calcul des changements avant / après
-│   ├── cli.py             commandes create-admin, run-checks et scheduler
+│   ├── cli.py             commandes create-admin, demo-data, run-checks, purge-checks et scheduler
+│   ├── demo.py            données de démonstration pour une base vide
 │   ├── csv_devices.py     format CSV des équipements
 │   ├── validators.py      règles de format (nom, identifiant, e-mail, mot de passe)
 │   ├── filters.py         affichage des dates dans le fuseau configuré
